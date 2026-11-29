@@ -19,18 +19,18 @@ export default function ProductCard({ p }) {
   return (
     <div className="card pcard">
       <Link to={`/products/${p.handle}`} className="pimg">
-        {off > 0 && <span className="save">Save {off}%</span>}
+        {off > 0 && <span className="save">-{off}%</span>}
         {p.is_new && <span className="newtag">Newly Launched</span>}
         <Img src={p.image_url} alt={p.title} seed={p.id} />
       </Link>
       <div className="pbody">
+        <Link to={`/products/${p.handle}`} className="ptitle">{p.title}</Link>
         <div className="price-row">
           <b className="price">{inr(p.price)}</b>
-          {off > 0 && <s className="mrp">{inr(p.mrp)}</s>}
+          {off > 0 && <span className="mrp">M.R.P.: <s>{inr(p.mrp)}</s></span>}
           <small className="gst">(Incl GST)</small>
         </div>
         {p.bulk_price && <div className="bulk">Bulk price {inr(p.bulk_price)}</div>}
-        <Link to={`/products/${p.handle}`} className="ptitle">{p.title}</Link>
         <div className="perks">
           <span className="perk green">Assured 1% cashback</span>
           <span className="perk">Free Delivery on ₹1000+</span>
@@ -52,7 +52,7 @@ export default function ProductCard({ p }) {
               <button onClick={() => dispatch(setQty({ variant_id: p.variant_id, qty: inCart.qty + 1 }))}>+</button>
             </div>
           ) : (
-            <button className="btn outline full" onClick={add}>Add</button>
+            <button className="btn primary full" onClick={add}>Add to Cart</button>
           )}
         </div>
       </div>

@@ -94,6 +94,16 @@ export default function Product() {
             </div>
           ))}
 
+          <div className="muted small">SKU: {variant.sku}</div>
+        </div>
+        <aside className="buybox">
+          <div className="price-row big">
+            <b className="price">{inr(unit)}</b>
+            {variant.mrp > unit && <s className="mrp">{inr(variant.mrp)}</s>}
+          </div>
+          <small className="gst">Incl GST · Shipping calculated at checkout.</small>
+          <div className="green" style={{ fontWeight: 500 }}>{inStock ? 'In stock' : 'Currently unavailable'}</div>
+          <div className="small muted">FREE delivery on orders above ₹10,000 · 60-min delivery · Pay on delivery</div>
           <div className="buyrow">
             <div className="stepper lg">
               <button onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
@@ -104,8 +114,7 @@ export default function Product() {
             <button className="btn dark" disabled={!inStock} onClick={buy}>Buy Now</button>
           </div>
           {inStock && variant.stock < 20 && <div className="warn small">Only {variant.stock} left in stock</div>}
-          <div className="muted small">SKU: {variant.sku}</div>
-        </div>
+        </aside>
       </div>
 
       <div className="tabs">

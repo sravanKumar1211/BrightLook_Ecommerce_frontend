@@ -7,6 +7,12 @@ import { checkPincode } from '../store/cartSlice';
 import { openPin } from '../store/uiSlice';
 import { logout } from '../store/authSlice';
 import { Modal } from './common';
+import logo from '../logo.png';
+
+const SearchIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>;
+const CartIcon = () => <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/></svg>;
+const PinIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>;
+const MenuIcon = () => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>;
 
 function PinModal() {
   const dispatch = useDispatch();
@@ -59,18 +65,22 @@ export default function Header() {
   };
 
   return (
+    <>
+    <div className="topbar">⚡ Building Floors Since 2000 · Materials delivered in 60 minutes across Nizamabad, Armoor & Kamareddy · Free delivery above ₹10,000</div>
     <header className="header">
-      <div className="topbar">⚡ Building Floors Since 2000 · Materials delivered in 60 minutes across Nizamabad, Armoor & Kamareddy · Free delivery above ₹10,000</div>
       <div className="container hrow">
-        <button className="burger" onClick={() => setMobileMenu(!mobileMenu)}>☰</button>
-        <Link to="/" className="logo">Bright<span>Look</span> Homes</Link>
+        <button className="burger" aria-label="Menu" onClick={() => setMobileMenu(!mobileMenu)}><MenuIcon /></button>
+        <Link to="/" className="logochip" aria-label="Bright Look Homes"><img src={logo} alt="Brightlook Homes" /></Link>
         <button className="pinbtn" onClick={() => dispatch(openPin(true))}>
-          <small>{service ? `${service.eta_minutes} mins` : 'Deliver to'}</small>
-          <b>📍 {service ? `${service.pincode} · ${service.area}` : 'Select pincode'}</b>
+          <span className="pin-ico"><PinIcon /></span>
+          <span>
+            <small>{service ? `Delivery in ${service.eta_minutes} mins` : 'Deliver to'}</small>
+            <b>{service ? `${service.pincode} · ${service.area}` : 'Select pincode'}</b>
+          </span>
         </button>
         <form className="search" onSubmit={submit}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for Cement, Plywood, Fevicol…" onBlur={() => setTimeout(() => setSugg(null), 150)} />
-          <button>🔍</button>
+          <button aria-label="Search"><SearchIcon /></button>
           {sugg && (sugg.products.length > 0 || sugg.categories.length > 0) && (
             <div className="sugg">
               {sugg.categories.map((c) => <Link key={c.slug} to={`/collections/${c.slug}`}>📂 {c.name}</Link>)}
@@ -80,14 +90,14 @@ export default function Header() {
         </form>
         {user ? (
           <div className="userbox">
-            <Link to="/account/orders" className="hlink">👤 {user.name || user.phone}</Link>
-            {user.role !== 'customer' && <Link to="/admin" className="hlink">Admin</Link>}
-            <button className="hlink" onClick={() => { dispatch(logout()); nav('/'); }}>Logout</button>
+            <Link to="/account/orders" className="hlink"><small>Hello, {user.name || user.phone}</small><b>Account &amp; Orders</b></Link>
+            {user.role !== 'customer' && <Link to="/admin" className="hlink"><small>Staff</small><b>Admin</b></Link>}
+            <button className="hlink" onClick={() => { dispatch(logout()); nav('/'); }}><small>Not you?</small><b>Logout</b></button>
           </div>
         ) : (
-          <Link to="/login" className="hlink">Login</Link>
+          <Link to="/login" className="hlink"><small>Hello, sign in</small><b>Account &amp; Lists</b></Link>
         )}
-        <Link to="/cart" className="cartbtn">🛒 Cart{count > 0 && <span className="cnt">{count}</span>}</Link>
+        <Link to="/cart" className="cartbtn" aria-label="Cart"><span className="cart-ico"><CartIcon />{count > 0 && <span className="cnt">{count}</span>}</span><span>Cart</span></Link>
       </div>
       <nav className={`catnav ${mobileMenu ? 'open' : ''}`}>
         <div className="container catrow" onMouseLeave={() => setMenu(false)}>
@@ -101,10 +111,11 @@ export default function Header() {
               )}
             </div>
           ))}
-          <Link to="/pages/home-construction-calculator" className="calc-link">🧮 Home Construction Calculator</Link>
+          <Link to="/pages/home-construction-calculator" className="calc-link">Home Construction Calculator</Link>
         </div>
       </nav>
       {pinOpen && <PinModal />}
     </header>
+    </>
   );
 }

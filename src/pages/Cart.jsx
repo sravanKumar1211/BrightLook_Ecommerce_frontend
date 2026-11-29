@@ -40,7 +40,7 @@ export default function Cart() {
 
   return (
     <div className="container">
-      <h1>Your Cart</h1>
+      <h1>Shopping Cart</h1>
       <div className="cartgrid">
         <div>
           {items.map((i) => {

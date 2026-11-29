@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { saveData } from '../store/dataSlice';
 import { toast } from '../store/uiSlice';
+import logo from '../logo.png';
 
 export default function Footer() {
   const dispatch = useDispatch();
@@ -14,10 +15,12 @@ export default function Footer() {
     if (!r.error) setEmail('');
   };
   return (
+    <>
+    <button className="totop" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top</button>
     <footer className="footer">
       <div className="container fgrid">
         <div>
-          <div className="logo light">Bright<span>Look</span> Homes</div>
+          <Link to="/" className="logochip" style={{ display: 'inline-flex', marginBottom: 10 }}><img src={logo} alt="Brightlook Homes" /></Link>
           <p>Genuine construction materials delivered across Nizamabad in 60 minutes.</p>
           <p>hello@brightlookhomes.in</p>
         </div>
@@ -47,7 +50,11 @@ export default function Footer() {
           </form>
         </div>
       </div>
-      <div className="copy">© {new Date().getFullYear()} Bright Look Homes · Building Floors Since 2000</div>
+      <div className="copy">
+        <Link to="/" className="logochip" style={{ height: 40 }}><img src={logo} alt="Brightlook Homes" style={{ height: 32 }} /></Link>
+        <span>© {new Date().getFullYear()} Bright Look Homes · Building Floors Since 2000</span>
+      </div>
     </footer>
+    </>
   );
 }
