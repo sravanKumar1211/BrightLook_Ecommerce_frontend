@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { store } from './store';
 import App from './App';
 import './styles.css';
+import './handy.css';
 import { startKeepAlive } from './utils/keepAlive';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

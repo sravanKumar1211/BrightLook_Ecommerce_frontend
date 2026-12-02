@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useData } from '../store/hooks';
 import ProductCard from '../components/ProductCard';
+import { imgUrl } from '../api/client';
 import { Spinner, ErrorBox, Empty, Pager } from '../components/common';
 
 const SORTS = [['relevance', 'Relevance'], ['price_asc', 'Price: Low to High'], ['price_desc', 'Price: High to Low'], ['newest', 'Newest'], ['discount', 'Discount']];
@@ -30,6 +31,7 @@ export default function Listing({ mode }) {
 
   const url = mode === 'search' ? '/search' : `/collections/${slug}`;
   const { data, loading, error } = useData('listing', url, params);
+  const { data: tree } = useData('categories', '/categories');
 
   const toggle = (key, value) => {
     const next = new URLSearchParams(sp);
@@ -44,6 +46,8 @@ export default function Listing({ mode }) {
   if (error) return <div className="container"><ErrorBox message={error} /></div>;
   const cat = data?.category;
   const facets = data?.facets;
+  const group = (tree || []).find((g) => (g.children || []).some((c) => c.slug === slug));
+  const siblings = group ? group.children : [];
   const title = mode === 'search' ? `Search results for “${q}”` : cat?.name;
 
   const filters = facets && (
@@ -94,11 +98,20 @@ export default function Listing({ mode }) {
           </select>
         </label>
       </div>
-      {cat?.children?.length > 0 && (
-        <div className="subcats">{cat.children.map((c) => <Link key={c.id} className="chip big" to={`/collections/${c.slug}`}>{c.name}</Link>)}</div>
-      )}
+
       <div className={`listing ${drawer ? 'show-filters' : ''}`}>
-        <aside>{filters}</aside>
+        <aside>
+          {siblings.length > 1 && (
+            <ul className="hp-side">
+              {siblings.map((c) => (
+                <li key={c.id}><Link to={`/collections/${c.slug}`} className={c.slug === slug ? 'on' : ''}>
+                  <span className="hp-sideimg">{c.image_url ? <img src={imgUrl(c.image_url)} alt="" /> : <span>{c.icon}</span>}</span>{c.name}
+                </Link></li>
+              ))}
+            </ul>
+          )}
+          {filters}
+        </aside>
         <div>
           {loading && !data ? <Spinner /> : data.products.length === 0 ? (
             <Empty title="No products found"><p>Try changing your filters or search term.</p></Empty>

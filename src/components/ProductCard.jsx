@@ -16,46 +16,33 @@ export default function ProductCard({ p }) {
     dispatch(toast('Added to cart', 'success'));
   };
 
-  return (
-    <div className="card pcard">
-      <Link to={`/products/${p.handle}`} className="pimg">
-        {off > 0 && <span className="save">-{off}%</span>}
-        {p.is_new && <span className="newtag">Newly Launched</span>}
-        <Img src={p.image_url} alt={p.title} seed={p.id} />
-      </Link>
-      <div className="pbody">
-        <Link to={`/products/${p.handle}`} className="ptitle">{p.title}</Link>
-        <div className="price-row">
-          <b className="price">{inr(p.price)}</b>
-          {off > 0 && <span className="mrp">M.R.P.: <s>{inr(p.mrp)}</s></span>}
-          <small className="gst">(Incl GST)</small>
-        </div>
-        {p.bulk_price && <div className="bulk">Bulk price {inr(p.bulk_price)}</div>}
-        <div className="perks">
-          <span className="perk green">Assured 1% cashback</span>
-          <span className="perk">Free Delivery on ₹1000+</span>
-        </div>
-        <div className="chips">
-          {p.spec_tag && <span className="chip">{p.spec_tag}</span>}
-          {p.sold_label && <span className="chip">{p.sold_label}</span>}
-          {multi && <span className="chip opt">{p.variant_count} Options</span>}
-        </div>
-        <div className="pact">
-          {!p.in_stock ? (
-            <button className="btn full" disabled>Sold Out</button>
-          ) : multi ? (
-            <Link to={`/products/${p.handle}`} className="btn outline full">View Options</Link>
-          ) : inCart ? (
-            <div className="stepper">
-              <button onClick={() => dispatch(setQty({ variant_id: p.variant_id, qty: inCart.qty - 1 }))}>−</button>
-              <span>{inCart.qty}</span>
-              <button onClick={() => dispatch(setQty({ variant_id: p.variant_id, qty: inCart.qty + 1 }))}>+</button>
-            </div>
-          ) : (
-            <button className="btn primary full" onClick={add}>Add to Cart</button>
-          )}
-        </div>
+  let action;
+  if (!p.in_stock) action = <button className="hp-add off" disabled>Sold out</button>;
+  else if (multi) action = <Link to={`/products/${p.handle}`} className="hp-add">Add<small>{p.variant_count} options</small></Link>;
+  else if (inCart) {
+    action = (
+      <div className="hp-step">
+        <button aria-label="Decrease" onClick={() => dispatch(setQty({ variant_id: p.variant_id, qty: inCart.qty - 1 }))}>−</button>
+        <span>{inCart.qty}</span>
+        <button aria-label="Increase" onClick={() => dispatch(setQty({ variant_id: p.variant_id, qty: inCart.qty + 1 }))}>+</button>
       </div>
+    );
+  } else action = <button className="hp-add" onClick={add}>Add</button>;
+
+  return (
+    <div className="hp-card">
+      <div className="hp-img">
+        <Link to={`/products/${p.handle}`} aria-label={p.title}><Img src={p.image_url} alt={p.title} seed={p.id} /></Link>
+        {p.is_new && <span className="hp-new">New</span>}
+        <div className="hp-act">{action}</div>
+      </div>
+      <Link to={`/products/${p.handle}`} className="hp-meta">
+        <span className="hp-price"><b>{inr(p.price)}</b>{off > 0 && <s>{inr(p.mrp)}</s>}</span>
+        {off > 0 && <span className="hp-off">{off}% off</span>}
+        {p.bulk_price && <span className="hp-bulk">Bulk price {inr(p.bulk_price)}</span>}
+        {p.brand && <span className="hp-brand">{p.brand}</span>}
+        <span className="hp-title">{p.title}</span>
+      </Link>
     </div>
   );
 }

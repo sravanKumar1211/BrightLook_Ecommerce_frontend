@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useData } from '../store/hooks';
 import { fetchData } from '../store/dataSlice';
 import { checkPincode } from '../store/cartSlice';
 import { openPin } from '../store/uiSlice';
@@ -9,10 +8,13 @@ import { logout } from '../store/authSlice';
 import { Modal } from './common';
 import logo from '../logo.png';
 
-const SearchIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>;
-const CartIcon = () => <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/></svg>;
-const PinIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>;
-const MenuIcon = () => <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>;
+const Ico = ({ d, size = 22, children }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children || <path d={d} />}</svg>
+);
+const SearchIcon = () => <Ico><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></Ico>;
+const PinIcon = () => <Ico><path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></Ico>;
+const UserIcon = () => <Ico size={18}><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></Ico>;
+const CartIcon = () => <Ico size={22}><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L21 8H6" /></Ico>;
 
 function PinModal() {
   const dispatch = useDispatch();
@@ -41,11 +43,8 @@ export default function Header() {
   const { items, service } = useSelector((s) => s.cart);
   const { user } = useSelector((s) => s.auth);
   const pinOpen = useSelector((s) => s.ui.pinModal);
-  const { data: cats } = useData('categories', '/categories');
   const [q, setQ] = useState('');
   const [sugg, setSugg] = useState(null);
-  const [menu, setMenu] = useState(false);
-  const [mobileMenu, setMobileMenu] = useState(false);
   const timer = useRef();
   const count = items.reduce((s, i) => s + i.qty, 0);
 
@@ -65,22 +64,40 @@ export default function Header() {
   };
 
   return (
-    <>
-    <div className="topbar">⚡ Building Floors Since 2000 · Materials delivered in 60 minutes across Nizamabad, Armoor & Kamareddy · Free delivery above ₹10,000</div>
-    <header className="header">
-      <div className="container hrow">
-        <button className="burger" aria-label="Menu" onClick={() => setMobileMenu(!mobileMenu)}><MenuIcon /></button>
-        <Link to="/" className="logochip" aria-label="Bright Look Homes"><img src={logo} alt="Brightlook Homes" /></Link>
-        <button className="pinbtn" onClick={() => dispatch(openPin(true))}>
-          <span className="pin-ico"><PinIcon /></span>
+    <header className="hp-header">
+      <div className="container hp-bar">
+        <Link to="/" className="hp-logo" aria-label="Bright Look Homes"><img src={logo} alt="Bright Look Homes" /></Link>
+        <nav className="hp-nav" aria-label="Main">
+          <Link to="/">Home</Link>
+          <Link to="/shop-by-category">Categories</Link>
+          <Link to="/#locations">Locations</Link>
+          <Link to="/knowledge-hub">Blog</Link>
+          <Link to="/pages/about-us">About</Link>
+        </nav>
+        <button className="hp-loc" onClick={() => dispatch(openPin(true))}>
+          <PinIcon />
           <span>
-            <small>{service ? `Delivery in ${service.eta_minutes} mins` : 'Deliver to'}</small>
-            <b>{service ? `${service.pincode} · ${service.area}` : 'Select pincode'}</b>
+            <b>{service ? `${service.pincode} · ${service.area}` : 'Add your location'}</b>
+            <small>{service ? `Delivery in ${service.eta_minutes} mins` : 'To see items in your area'}</small>
           </span>
         </button>
-        <form className="search" onSubmit={submit}>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for Cement, Plywood, Fevicol…" onBlur={() => setTimeout(() => setSugg(null), 150)} />
-          <button aria-label="Search"><SearchIcon /></button>
+        <div className="hp-actions">
+          {user ? (
+            <>
+              <Link to="/account/orders" className="hp-signin"><UserIcon />{(user.name || user.phone || 'Account').toString().split(' ')[0]}</Link>
+              {user.role !== 'customer' && <Link to="/admin" className="hp-ghost">Admin</Link>}
+              <button className="hp-ghost" onClick={() => { dispatch(logout()); nav('/'); }}>Logout</button>
+            </>
+          ) : (
+            <Link to="/login" className="hp-signin"><UserIcon />Sign in</Link>
+          )}
+          <Link to="/cart" className="hp-cart" aria-label="Cart"><CartIcon /><span>Cart</span>{count > 0 && <span className="cnt">{count}</span>}</Link>
+        </div>
+      </div>
+      <div className="container hp-searchrow">
+        <form className="hp-search" onSubmit={submit}>
+          <SearchIcon />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder='Search for "cement"' onBlur={() => setTimeout(() => setSugg(null), 150)} aria-label="Search products" />
           {sugg && (sugg.products.length > 0 || sugg.categories.length > 0) && (
             <div className="sugg">
               {sugg.categories.map((c) => <Link key={c.slug} to={`/collections/${c.slug}`}>📂 {c.name}</Link>)}
@@ -88,34 +105,8 @@ export default function Header() {
             </div>
           )}
         </form>
-        {user ? (
-          <div className="userbox">
-            <Link to="/account/orders" className="hlink"><small>Hello, {user.name || user.phone}</small><b>Account &amp; Orders</b></Link>
-            {user.role !== 'customer' && <Link to="/admin" className="hlink"><small>Staff</small><b>Admin</b></Link>}
-            <button className="hlink" onClick={() => { dispatch(logout()); nav('/'); }}><small>Not you?</small><b>Logout</b></button>
-          </div>
-        ) : (
-          <Link to="/login" className="hlink"><small>Hello, sign in</small><b>Account &amp; Lists</b></Link>
-        )}
-        <Link to="/cart" className="cartbtn" aria-label="Cart"><span className="cart-ico"><CartIcon />{count > 0 && <span className="cnt">{count}</span>}</span><span>Cart</span></Link>
       </div>
-      <nav className={`catnav ${mobileMenu ? 'open' : ''}`}>
-        <div className="container catrow" onMouseLeave={() => setMenu(false)}>
-          {(cats || []).map((g) => (
-            <div key={g.id} className="navgrp" onMouseEnter={() => setMenu(g.id)}>
-              <Link to={`/collections/${g.children[0]?.slug || ''}`}>{g.name}</Link>
-              {menu === g.id && (
-                <div className="mega">
-                  {g.children.map((c) => <Link key={c.id} to={`/collections/${c.slug}`} onClick={() => setMenu(false)}>{c.icon} {c.name}</Link>)}
-                </div>
-              )}
-            </div>
-          ))}
-          <Link to="/pages/home-construction-calculator" className="calc-link">Home Construction Calculator</Link>
-        </div>
-      </nav>
       {pinOpen && <PinModal />}
     </header>
-    </>
   );
 }
